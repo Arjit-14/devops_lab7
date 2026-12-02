@@ -83,17 +83,17 @@ jobs:
           docker push ${{ steps.meta.outputs.ghcr_image }}:latest
           docker push ${{ steps.meta.outputs.ghcr_image }}:${{ steps.meta.outputs.sha_tag }}
 
-      - name: Log in to Docker Hub (optional, if secrets are configured)
-        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Push Docker image to Docker Hub (optional)
-        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+      - name: Push Docker image to Docker Hub (optional, if secrets are configured)
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          docker tag freshbasket:ci ${{ secrets.DOCKERHUB_USERNAME }}/freshbasket:latest
-          docker tag freshbasket:ci ${{ secrets.DOCKERHUB_USERNAME }}/freshbasket:${{ steps.meta.outputs.sha_tag }}
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/freshbasket:latest
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/freshbasket:${{ steps.meta.outputs.sha_tag }}
+          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+            echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+            docker tag freshbasket:ci "$DOCKERHUB_USERNAME/freshbasket:latest"
+            docker tag freshbasket:ci "$DOCKERHUB_USERNAME/freshbasket:${{ steps.meta.outputs.sha_tag }}"
+            docker push "$DOCKERHUB_USERNAME/freshbasket:latest"
+            docker push "$DOCKERHUB_USERNAME/freshbasket:${{ steps.meta.outputs.sha_tag }}"
+          else
+            echo "Docker Hub secrets not set; skipping optional Docker Hub push (GHCR image already published)."
+          fi
