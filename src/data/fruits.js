@@ -78,6 +78,16 @@ const FRUITS = [
     emoji: '🍍',
     tag: 'Farm Fresh',
     description: 'Golden tropical pineapple with balanced sweetness.'
+  },
+  {
+    id: 'dragon-fruit',
+    name: 'Pink Dragon Fruit',
+    category: 'Tropical',
+    pricePerKg: 290,
+    unit: 'kg',
+    emoji: '🐉',
+    tag: 'New in v1.1',
+    description: 'Vibrant antioxidant-rich exotic pitaya, mildly sweet.'
   }
 ];
 

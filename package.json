@@ -1,6 +1,6 @@
 {
   "name": "freshbasket-devops-lab7",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "FreshBasket Fruit Store web app with CI/CD pipelines (GitHub Actions & Jenkins)",
   "main": "src/server.js",
   "scripts": {
