@@ -1,0 +1,98 @@
+name: FreshBasket CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-test:
+    name: 1. Build & Test (CI)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+      - name: Run automated tests (Safety Gate)
+        run: npm test
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: freshbasket-build-info
+          path: dist/build-info.json
+
+  docker-and-deploy:
+    name: 2. Docker Build, Push & Deploy (CD)
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set lowercase image name
+        id: meta
+        run: |
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "ghcr_image=ghcr.io/${REPO_LOWER}" >> "$GITHUB_OUTPUT"
+          echo "sha_tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Docker image
+        run: |
+          docker build -t freshbasket:ci .
+
+      - name: Verify deployed container (Smoke Test)
+        run: |
+          docker run -d --name freshbasket-deploy -p 3000:3000 freshbasket:ci
+          sleep 3
+          curl -f http://localhost:3000/health
+          docker rm -f freshbasket-deploy
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag & Push Docker image to GHCR
+        run: |
+          docker tag freshbasket:ci ${{ steps.meta.outputs.ghcr_image }}:latest
+          docker tag freshbasket:ci ${{ steps.meta.outputs.ghcr_image }}:${{ steps.meta.outputs.sha_tag }}
+          docker push ${{ steps.meta.outputs.ghcr_image }}:latest
+          docker push ${{ steps.meta.outputs.ghcr_image }}:${{ steps.meta.outputs.sha_tag }}
+
+      - name: Log in to Docker Hub (optional, if secrets are configured)
+        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image to Docker Hub (optional)
+        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+        run: |
+          docker tag freshbasket:ci ${{ secrets.DOCKERHUB_USERNAME }}/freshbasket:latest
+          docker tag freshbasket:ci ${{ secrets.DOCKERHUB_USERNAME }}/freshbasket:${{ steps.meta.outputs.sha_tag }}
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/freshbasket:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/freshbasket:${{ steps.meta.outputs.sha_tag }}
