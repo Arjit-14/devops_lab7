@@ -4,5 +4,7 @@ dist
 .github
 tests
 Jenkinsfile
+jenkins
+docker-compose.jenkins.yml
 .env
 *.log
