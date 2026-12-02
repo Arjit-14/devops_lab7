@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshBasket — Online Fruit Store</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-icon">🧺</span>
+        <div>
+          <h1>FreshBasket</h1>
+          <div class="brand-sub">Farm-Fresh Fruits • INR Pricing</div>
+        </div>
+      </a>
+      <div class="top-actions">
+        <span class="version-pill" id="versionPill">v1.0.0</span>
+        <a href="/checkout.html" class="nav-btn">
+          Checkout
+          <span class="badge-count" id="navCartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-banner">
+      <div>
+        <h2>Fresh, Hand-Picked Fruits Delivered Fast</h2>
+        <p>Search by name, filter by category, and calculate your exact bill in real time.</p>
+      </div>
+      <div class="promo-hint">
+        <strong>Promo Codes:</strong> <code>FRESH10</code> (10% off) • <code>FRUIT20</code> (20% off ₹600+)
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="shop-layout">
+      <section>
+        <div class="controls-bar">
+          <div class="search-box">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search fruits (e.g. Mango, Apple, Citrus)..."
+              aria-label="Search fruits"
+            />
+          </div>
+          <div class="category-pills" id="categoryPills"></div>
+        </div>
+
+        <div class="fruit-grid" id="fruitGrid"></div>
+      </section>
+
+      <aside class="panel cart-panel">
+        <h3>
+          <span>Cart &amp; Bill Calculator</span>
+          <button class="clear-link hidden" id="clearCartBtn" type="button">Clear</button>
+        </h3>
+
+        <div class="delivery-bar">
+          <div id="deliveryText">Add ₹500 worth of fruits for FREE delivery</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="deliveryProgress"></div>
+          </div>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+          <div class="empty-state">Your basket is empty. Add fresh fruits to calculate your bill!</div>
+        </div>
+
+        <div class="promo-row">
+          <input type="text" id="promoInput" placeholder="Promo code (FRESH10)" />
+          <button type="button" id="applyPromoBtn">Apply</button>
+        </div>
+        <div class="promo-msg" id="promoMsg"></div>
+
+        <div class="bill-lines">
+          <div class="bill-line">
+            <span>Subtotal</span>
+            <span id="subtotalVal">₹0</span>
+          </div>
+          <div class="bill-line discount">
+            <span>Discount</span>
+            <span id="discountVal">-₹0</span>
+          </div>
+          <div class="bill-line">
+            <span>Delivery Fee</span>
+            <span id="deliveryVal">₹0</span>
+          </div>
+        </div>
+
+        <div class="bill-total">
+          <span>Grand Total</span>
+          <span id="totalVal">₹0</span>
+        </div>
+
+        <button class="primary-cta" id="proceedCheckoutBtn" type="button" disabled>
+          Proceed to Checkout →
+        </button>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/shop.js"></script>
+</body>
+</html>
