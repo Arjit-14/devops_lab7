@@ -1,7 +1,7 @@
 const { FRUITS } = require('../data/fruits');
 
 const FREE_DELIVERY_THRESHOLD = 500;
-const STANDARD_DELIVERY_FEE = 40;
+const STANDARD_DELIVERY_FEE = 999; // intentional bug to test CI safety gate
 
 const PROMO_CODES = {
   FRESH10: { percent: 10, minSubtotal: 0, label: '10% off on any order' },
